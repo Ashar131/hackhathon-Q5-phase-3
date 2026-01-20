@@ -45,11 +45,15 @@ app.add_middleware(
         "https://*.vercel.app",  # Allow any Vercel subdomain
         "https://ashar0331222-phasees-02.hf.space",  # Our own Hugging Face Space (HTTPS)
         "http://ashar0331222-phasees-02.hf.space",   # Our own Hugging Face Space (HTTP) - Added for redirect prevention
-        "https://huggingface.co"  # Allow Hugging Face domain
+        "https://huggingface.co",  # Allow Hugging Face domain
+        "*"  # Allow all origins during development/debugging (remove in production)
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allow_headers=["*"],
+    # Additional settings to handle redirects properly
+    allow_origin_regex=None,
+    expose_headers=[],
 )
 
 # Include routers
