@@ -36,7 +36,17 @@ app = FastAPI(title="Todo API", version="1.0.0", lifespan=lifespan)
 # CORS middleware - in production, restrict origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3001", "http://127.0.0.1:3001"],  # Allow frontend origins
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+        "https://hackhathon-2-phase-2-uug4.vercel.app",  # Production Vercel frontend
+        "https://*.vercel.app",  # Allow any Vercel subdomain
+        "https://ashar0331222-phasees-02.hf.space",  # Our own Hugging Face Space (HTTPS)
+        "http://ashar0331222-phasees-02.hf.space",   # Our own Hugging Face Space (HTTP) - Added for redirect prevention
+        "https://huggingface.co"  # Allow Hugging Face domain
+    ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allow_headers=["*"],
