@@ -4,19 +4,17 @@ from uuid import UUID
 from datetime import datetime
 
 from src.models.task import Task, TaskCreate, TaskUpdate
-from src.models.user import User
 
 
 class TaskService:
     def __init__(self, session: Session):
         self.session = session
 
-    def create_task(self, task: TaskCreate, user_id: UUID) -> Task:
+    def create_task(self, task: TaskCreate) -> Task:
         """
-        Create a new task for a specific user
+        Create a new task
         """
         db_task = Task.model_validate(task.model_dump())
-        db_task.user_id = user_id
 
         self.session.add(db_task)
         self.session.commit()
@@ -24,16 +22,15 @@ class TaskService:
 
         return db_task
 
-    def get_task_by_id(self, task_id: UUID, user_id: UUID) -> Optional[Task]:
+    def get_task_by_id(self, task_id: UUID) -> Optional[Task]:
         """
-        Get a specific task by ID for a specific user
+        Get a specific task by ID
         """
-        statement = select(Task).where(Task.id == task_id, Task.user_id == user_id)
+        statement = select(Task).where(Task.id == task_id)
         return self.session.exec(statement).first()
 
     def get_tasks(
         self,
-        user_id: UUID,
         skip: int = 0,
         limit: int = 100,
         status: Optional[str] = None,
@@ -41,9 +38,9 @@ class TaskService:
         search: Optional[str] = None
     ) -> List[Task]:
         """
-        Get all tasks for a specific user with optional filtering
+        Get all tasks with optional filtering
         """
-        statement = select(Task).where(Task.user_id == user_id)
+        statement = select(Task)
 
         # Apply filters
         if status:
@@ -62,11 +59,11 @@ class TaskService:
 
         return self.session.exec(statement).all()
 
-    def update_task(self, task_id: UUID, task_update: TaskUpdate, user_id: UUID) -> Optional[Task]:
+    def update_task(self, task_id: UUID, task_update: TaskUpdate) -> Optional[Task]:
         """
-        Update a specific task for a specific user
+        Update a specific task
         """
-        db_task = self.get_task_by_id(task_id, user_id)
+        db_task = self.get_task_by_id(task_id)
 
         if not db_task:
             return None
@@ -84,11 +81,11 @@ class TaskService:
 
         return db_task
 
-    def delete_task(self, task_id: UUID, user_id: UUID) -> bool:
+    def delete_task(self, task_id: UUID) -> bool:
         """
-        Delete a specific task for a specific user
+        Delete a specific task
         """
-        db_task = self.get_task_by_id(task_id, user_id)
+        db_task = self.get_task_by_id(task_id)
 
         if not db_task:
             return False
@@ -98,25 +95,22 @@ class TaskService:
 
         return True
 
-    def get_user_task_stats(self, user_id: UUID) -> dict:
+    def get_task_stats(self) -> dict:
         """
-        Get statistics for a user's tasks
+        Get statistics for all tasks
         """
         # Total tasks
-        total_statement = select(func.count(Task.id)).where(Task.user_id == user_id)
+        total_statement = select(func.count(Task.id))
         total = self.session.exec(total_statement).one()
 
         # Completed tasks
-        completed_statement = select(func.count(Task.id)).where(
-            Task.user_id == user_id, Task.status == "completed"
-        )
+        completed_statement = select(func.count(Task.id)).where(Task.status == "completed")
         completed = self.session.exec(completed_statement).one()
 
         # Overdue tasks
         from sqlalchemy import and_
         overdue_statement = select(func.count(Task.id)).where(
             and_(
-                Task.user_id == user_id,
                 Task.due_date < datetime.utcnow(),
                 Task.status == "active"
             )

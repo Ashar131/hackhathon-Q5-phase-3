@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "name": "todo-task-manager",
+  "description": "An MCP server that provides task management capabilities for a Todo application",
+  "capabilities": {
+    "tools": {
+      "list": {
+        "methods": [
+          "tools/list"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    }
+  }
+}

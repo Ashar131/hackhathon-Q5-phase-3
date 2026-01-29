@@ -11,6 +11,7 @@ import { usePathname } from 'next/navigation';
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', current: false },
   { name: 'Tasks', href: '/tasks', current: false },
+  { name: 'AI Chat', href: '/chat', current: false },
 ];
 
 function classNames(...classes: string[]) {
@@ -35,7 +36,7 @@ export default function AppShell({
     // Clear any stored tokens if they exist
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
-    router.push('/'); // Redirect to home instead of login since auth is removed
+    router.push('/');
   };
 
   return (

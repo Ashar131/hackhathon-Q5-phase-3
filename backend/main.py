@@ -5,8 +5,18 @@ import os
 import logging
 import sys
 
+# Load environment variables from .env file if python-dotenv is available
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+    print("Environment variables loaded from .env file")
+except ImportError:
+    print("python-dotenv not installed, skipping .env file loading")
+    pass
+
 from api.tasks import router as tasks_router
 from api.dashboard import router as dashboard_router
+from api.chat import router as chat_router
 from src.database.database import create_db_and_tables
 
 # Set up logging
@@ -55,6 +65,7 @@ app.add_middleware(
 # Include routers
 app.include_router(tasks_router, prefix="/api/tasks", tags=["tasks"])
 app.include_router(dashboard_router, prefix="/api/dashboard", tags=["dashboard"])
+app.include_router(chat_router, prefix="/api", tags=["chat"])
 
 @app.get("/")
 def read_root():

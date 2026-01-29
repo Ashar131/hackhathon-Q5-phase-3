@@ -1,6 +1,6 @@
-# Todo App - Full Stack Application
+# Todo App - Full Stack Application with AI Chatbot
 
-A modern full-stack todo application built with Next.js, TypeScript, and FastAPI.
+A modern full-stack todo application built with Next.js, TypeScript, and FastAPI, featuring an AI-powered chatbot for natural language task management.
 
 ## Tech Stack
 
@@ -8,8 +8,12 @@ A modern full-stack todo application built with Next.js, TypeScript, and FastAPI
 - **UI Components**: Headless UI, Heroicons
 - **Styling**: Tailwind CSS with shadcn/ui-inspired components
 - **Backend**: FastAPI with Python
+- **ORM**: SQLModel
 - **Database**: PostgreSQL (Neon Serverless)
-- **Authentication**: JWT-based authentication
+- **Authentication**: Better Auth (JWT)
+- **AI Framework**: OpenAI Agents SDK via Cohere API
+- **MCP Server**: Official MCP SDK for tool integration
+- **AI Models**: Cohere Command-R Plus
 - **Deployment**: Vercel (Frontend), Railway/Deta/etc. (Backend)
 
 ## Features
@@ -18,6 +22,9 @@ A modern full-stack todo application built with Next.js, TypeScript, and FastAPI
 - Task management (Create, Read, Update, Delete)
 - Task filtering and searching
 - Dashboard with statistics
+- Natural language AI chatbot for task management
+- MCP tools for add, list, update, delete, and complete tasks
+- Conversation history persistence in database
 - Responsive design for all devices
 - Modern UI with Tailwind CSS
 
@@ -36,10 +43,10 @@ NEXT_PUBLIC_API_BASE_URL=https://your-backend-url.com/api
 DATABASE_URL='postgresql://username:password@host:port/database'
 
 # Authentication
-JWT_SECRET_KEY=your_jwt_secret_key
-JWT_REFRESH_SECRET_KEY=your_refresh_token_secret
-ACCESS_TOKEN_EXPIRE_MINUTES=30
-REFRESH_TOKEN_EXPIRE_DAYS=7
+BETTER_AUTH_SECRET=your_better_auth_secret
+
+# AI and Chatbot
+COHERE_API_KEY=your_cohere_api_key
 
 # Application
 APP_ENV=production
@@ -52,6 +59,13 @@ BETTER_AUTH_URL=https://your-frontend-url.com
 
 # Frontend URL
 FRONTEND_URL=https://your-frontend-url.com
+```
+
+### Frontend (.env.local)
+
+```bash
+NEXT_PUBLIC_API_BASE_URL=https://your-backend-url.com/api
+NEXT_PUBLIC_OPENAI_DOMAIN_KEY=your_openai_domain_key  # Optional, for enhanced features
 ```
 
 ## Installation
@@ -79,7 +93,22 @@ npm install
 npm run dev
 ```
 
-6. For the backend, navigate to the backend directory and follow backend-specific instructions.
+6. For the backend, navigate to the backend directory:
+```bash
+cd ../backend
+```
+
+7. Install backend dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+8. Set up backend environment variables (copy `.env.example` to `.env` and update values)
+
+9. Run the backend with AI chatbot support:
+```bash
+python run_chatbot.py
+```
 
 ## Available Scripts
 
@@ -89,6 +118,38 @@ In the frontend directory, you can run:
 - `npm run build` - Builds the production-ready application
 - `npm run start` - Starts the production server
 - `npm run lint` - Runs ESLint to check for code issues
+
+In the backend directory, you can run:
+
+- `python run_chatbot.py` - Starts the backend with AI chatbot support (runs both FastAPI and MCP server)
+
+## Model Context Protocol (MCP) Server
+
+The application features an integrated Model Context Protocol (MCP) server that enables AI assistants to perform task management operations. The MCP server runs on port 3001 and provides the following tools:
+
+- `add_task`: Create new tasks with title, description, priority, due date, and category
+- `list_tasks`: Retrieve and filter tasks with optional status, priority, and search filters
+- `update_task`: Modify existing tasks with any of their attributes
+- `delete_task`: Remove tasks from the system
+- `complete_task`: Mark tasks as completed
+
+## AI Chatbot Capabilities
+
+The AI chatbot understands natural language commands for task management and leverages the MCP tools:
+
+- **Add tasks**: "Add a task to buy groceries", "Create a task to call John tomorrow"
+- **List tasks**: "Show my tasks", "What are my urgent tasks?", "List completed tasks"
+- **Update tasks**: "Change the description of my meeting task", "Update the due date for project"
+- **Complete tasks**: "Mark shopping as done", "Complete the report task"
+- **Delete tasks**: "Delete the old task", "Remove the meeting reminder"
+
+The chatbot uses MCP tools to interact with the task management system and maintains conversation history in the database.
+
+## API Endpoints
+
+- `/api/chat` - POST endpoint for AI chatbot interactions
+- `/api/tasks/*` - Existing task management endpoints (unchanged)
+- `/api/dashboard/*` - Existing dashboard endpoints (unchanged)
 
 ## Deployment
 
